@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004, 2005 Joe Walnes.
- * Copyright (C) 2006, 2007, 2010, 2011, 2013, 2016, 2018, 2020 XStream Committers.
+ * Copyright (C) 2006, 2007, 2010, 2011, 2013, 2016, 2018, 2020, 2026 XStream Committers.
  * All rights reserved.
  *
  * The software in this package is published under the terms of the BSD
@@ -15,6 +15,7 @@ import com.thoughtworks.xstream.converters.MarshallingContext;
 import com.thoughtworks.xstream.converters.UnmarshallingContext;
 import com.thoughtworks.xstream.converters.reflection.ObjectAccessException;
 import com.thoughtworks.xstream.core.JVM;
+import com.thoughtworks.xstream.core.util.AccessibleObjects;
 import com.thoughtworks.xstream.core.util.Fields;
 import com.thoughtworks.xstream.core.util.HierarchicalStreams;
 import com.thoughtworks.xstream.core.util.PresortedMap;
@@ -116,13 +117,13 @@ public class TreeMapConverter extends MapConverter {
         try {
             if (JVM.hasOptimizedTreeMapPutAll()) {
                 if (comparator != null && Reflections.comparatorField != null) {
-                    Reflections.comparatorField.set(result, comparator);
+                    AccessibleObjects.set(Reflections.comparatorField, result, comparator);
                 }
                 result.putAll(sortedMap); // internal optimization will not call comparator
             } else if (Reflections.comparatorField != null) {
-                Reflections.comparatorField.set(result, sortedMap.comparator());
+                AccessibleObjects.set(Reflections.comparatorField, result, sortedMap.comparator());
                 result.putAll(sortedMap); // "sort" by index
-                Reflections.comparatorField.set(result, comparator);
+                AccessibleObjects.set(Reflections.comparatorField, result, comparator);
             } else {
                 result.putAll(sortedMap); // will use comparator for already sorted map
             }

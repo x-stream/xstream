@@ -49,6 +49,8 @@
 	<h2>Minor changes</h2>
 
 	<ul>
+		<li>GHI:#262: Use Burningwave Reflection, if it is in the class path, to access members of the Java runtime that
+		the module system denies to XStream.</li>
 		<li>GHI:#463: Provide own converters for CopyOnWriteArrayList and CopyOnWriteArraySet to use a format
 		independent of the class layout.</li>
 		<li>GHI:#372: Support ActivationDataFlavor of Jakarta.</li>
@@ -62,6 +64,7 @@
 		<li>Added type c.t.x.converters.collection.CopyOnWriteArrayListConverter.</li>
 		<li>Added type c.t.x.converters.collection.CopyOnWriteArraySetConverter.</li>
 		<li>Added type c.t.x.converters.extended.ActivationDataFlavorJakartaConverter.</li>
+		<li>Added type c.t.x.core.util.AccessibleObjects.</li>
 		<li>Added method c.t.x.io.xml.PrettyPrintWriter.writeAttributeValue(c.t.x.io.xml.PrettyPrintWriter.PureWriter, String).</li>
 		<li>Added method c.t.x.io.xml.PrettyPrintWriter.writeText(c.t.x.io.xml.PrettyPrintWriter.PureWriter, String).</li>
 		<li>Deprecated method c.t.x.io.xml.PrettyPrintWriter.writeAttributeValue(QuickWriter,String).</li>

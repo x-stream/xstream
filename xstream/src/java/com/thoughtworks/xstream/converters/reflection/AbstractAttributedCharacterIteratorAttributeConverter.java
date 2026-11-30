@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2007, 2013, 2016, 2020 XStream Committers.
+ * Copyright (C) 2007, 2013, 2016, 2020, 2026 XStream Committers.
  * All rights reserved.
  *
  * The software in this package is published under the terms of the BSD
@@ -12,6 +12,7 @@ package com.thoughtworks.xstream.converters.reflection;
 
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.basic.AbstractSingleValueConverter;
+import com.thoughtworks.xstream.core.util.AccessibleObjects;
 import com.thoughtworks.xstream.core.util.Fields;
 
 import java.lang.reflect.Field;
@@ -146,7 +147,7 @@ public class AbstractAttributedCharacterIteratorAttributeConverter extends
                 method = AttributedCharacterIterator.Attribute.class.getDeclaredMethod(
                     "getName", (Class[])null);
                 if (!method.isAccessible()) {
-                    method.setAccessible(true);
+                    AccessibleObjects.setAccessible(method);
                 }
             } catch (SecurityException e) {
                 // ignore for now

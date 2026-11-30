@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2006, 2007, 2008, 2010, 2011, 2013, 2014, 2015, 2016, 2018 XStream Committers.
+ * Copyright (C) 2006, 2007, 2008, 2010, 2011, 2013, 2014, 2015, 2016, 2018, 2026 XStream Committers.
  * All rights reserved.
  *
  * The software in this package is published under the terms of the BSD
@@ -14,6 +14,7 @@ import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.MarshallingContext;
 import com.thoughtworks.xstream.converters.UnmarshallingContext;
 import com.thoughtworks.xstream.core.ClassLoaderReference;
+import com.thoughtworks.xstream.core.util.AccessibleObjects;
 import com.thoughtworks.xstream.io.ExtendedHierarchicalStreamWriterHelper;
 import com.thoughtworks.xstream.io.HierarchicalStreamReader;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;
@@ -156,7 +157,7 @@ public class CGLIBEnhancedConverter extends SerializableConverter {
         try {
             final Field field = type.getDeclaredField("serialVersionUID");
             if (!field.isAccessible()) {
-                field.setAccessible(true);
+                AccessibleObjects.setAccessible(field);
             }
             long serialVersionUID = field.getLong(null);
             ExtendedHierarchicalStreamWriterHelper.startNode(
@@ -187,7 +188,7 @@ public class CGLIBEnhancedConverter extends SerializableConverter {
                 try {
                     Field field = type.getDeclaredField(CALLBACK_MARKER + i);
                     if (!field.isAccessible()) {
-                        field.setAccessible(true);
+                        AccessibleObjects.setAccessible(field);
                     }
                     fields.add(field);
                 } catch (NoSuchFieldException e) {
@@ -247,7 +248,7 @@ public class CGLIBEnhancedConverter extends SerializableConverter {
             for (final Iterator iter = methods.iterator(); iter.hasNext();) {
                 final Method method = (Method)iter.next();
                 if (!method.isAccessible()) {
-                    method.setAccessible(true);
+                    AccessibleObjects.setAccessible(method);
                 }
                 if (Factory.class.isAssignableFrom(method.getDeclaringClass())
                     || (method.getModifiers() & (Modifier.FINAL | Modifier.STATIC)) > 0) {

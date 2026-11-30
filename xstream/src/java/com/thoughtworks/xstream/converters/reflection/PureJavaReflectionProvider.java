@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004, 2005, 2006 Joe Walnes.
- * Copyright (C) 2006, 2007, 2009, 2011, 2013, 2016, 2018, 2020, 2021 XStream Committers.
+ * Copyright (C) 2006, 2007, 2009, 2011, 2013, 2016, 2018, 2020, 2021, 2026 XStream Committers.
  * All rights reserved.
  *
  * The software in this package is published under the terms of the BSD
@@ -14,6 +14,7 @@ package com.thoughtworks.xstream.converters.reflection;
 import com.thoughtworks.xstream.converters.ConversionException;
 import com.thoughtworks.xstream.converters.ErrorWritingException;
 import com.thoughtworks.xstream.core.JVM;
+import com.thoughtworks.xstream.core.util.AccessibleObjects;
 import com.thoughtworks.xstream.core.util.Fields;
 
 import java.io.ByteArrayInputStream;
@@ -79,7 +80,7 @@ public class PureJavaReflectionProvider implements ReflectionProvider {
                     final Constructor constructor = constructors[i];
                     if (constructor.getParameterTypes().length == 0) {
                         if (!constructor.isAccessible()) {
-                            constructor.setAccessible(true);
+                            AccessibleObjects.setAccessible(constructor);
                         }
                         return constructor.newInstance(new Object[0]);
                     }
@@ -202,7 +203,7 @@ public class PureJavaReflectionProvider implements ReflectionProvider {
         if (Modifier.isFinal(field.getModifiers())) {
             if (JVM.isVersion(5)) {
                 if (!field.isAccessible()) {
-                    field.setAccessible(true);
+                    AccessibleObjects.setAccessible(field);
                 }
             } else {
                 throw new ObjectAccessException("Invalid final field "
@@ -241,7 +242,7 @@ public class PureJavaReflectionProvider implements ReflectionProvider {
             Method method = null;
             try {
                 method = ObjectStreamClass.class.getDeclaredMethod("newInstance", new Class[0]);
-                method.setAccessible(true);
+                AccessibleObjects.setAccessible(method);
             } catch (final NoSuchMethodException e) {
                 // not available
             } catch (final SecurityException e) {

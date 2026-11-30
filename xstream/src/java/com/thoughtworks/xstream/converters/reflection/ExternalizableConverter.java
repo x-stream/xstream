@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004, 2005, 2006 Joe Walnes.
- * Copyright (C) 2006, 2007, 2008, 2010, 2011, 2013, 2014, 2015, 2016 XStream Committers.
+ * Copyright (C) 2006, 2007, 2008, 2010, 2011, 2013, 2014, 2015, 2016, 2026 XStream Committers.
  * All rights reserved.
  *
  * The software in this package is published under the terms of the BSD
@@ -18,6 +18,7 @@ import com.thoughtworks.xstream.converters.UnmarshallingContext;
 import com.thoughtworks.xstream.core.ClassLoaderReference;
 import com.thoughtworks.xstream.core.JVM;
 import com.thoughtworks.xstream.core.ReferencingMarshallingContext;
+import com.thoughtworks.xstream.core.util.AccessibleObjects;
 import com.thoughtworks.xstream.core.util.CustomObjectInputStream;
 import com.thoughtworks.xstream.core.util.CustomObjectOutputStream;
 import com.thoughtworks.xstream.core.util.HierarchicalStreams;
@@ -136,7 +137,7 @@ public class ExternalizableConverter implements Converter {
         try {
             defaultConstructor = type.getDeclaredConstructor((Class[]) null);
             if (!defaultConstructor.isAccessible()) {
-                defaultConstructor.setAccessible(true);
+                AccessibleObjects.setAccessible(defaultConstructor);
             }
             final Externalizable externalizable = (Externalizable) defaultConstructor.newInstance((Object[]) null);
             CustomObjectInputStream.StreamCallback callback = new CustomObjectInputStream.StreamCallback() {

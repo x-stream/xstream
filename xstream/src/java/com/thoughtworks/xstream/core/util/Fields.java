@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004 Joe Walnes.
- * Copyright (C) 2006, 2007, 2008, 2009, 2011, 2013, 2016 XStream Committers.
+ * Copyright (C) 2006, 2007, 2008, 2009, 2011, 2013, 2016, 2026 XStream Committers.
  * All rights reserved.
  *
  * The software in this package is published under the terms of the BSD
@@ -37,7 +37,7 @@ public class Fields {
                 }
             }
             if (field != null && !field.isAccessible()) {
-                field.setAccessible(true);
+                AccessibleObjects.setAccessible(field);
             }
         } catch (final SecurityException e) {
             // active SecurityManager
@@ -51,7 +51,7 @@ public class Fields {
         try {
             final Field result = type.getDeclaredField(name);
             if (!result.isAccessible()) {
-                result.setAccessible(true);
+                AccessibleObjects.setAccessible(result);
             }
             return result;
         } catch (final SecurityException e) {
@@ -65,7 +65,7 @@ public class Fields {
 
     public static void write(final Field field, final Object instance, final Object value) {
         try {
-            field.set(instance, value);
+            AccessibleObjects.set(field, instance, value);
         } catch (final SecurityException e) {
             throw wrap("Cannot write field", field.getType(), field.getName(), e);
         } catch (final IllegalArgumentException e) {

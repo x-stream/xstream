@@ -745,6 +745,17 @@
         <version>${version.com.brsanthu.migbase64}</version>
       </dependency>
 
+      <dependency>
+        <groupId>org.burningwave</groupId>
+        <artifactId>reflection</artifactId>
+        <version>${version.org.burningwave.reflection}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.toolfactory</groupId>
+        <artifactId>jvm-driver</artifactId>
+        <version>${version.io.github.toolfactory.jvm-driver}</version>
+      </dependency>
+
       <!-- always test-scoped -->
       <dependency>
         <groupId>junit</groupId>
@@ -1201,6 +1212,7 @@
     <version.commons.lang>2.6</version.commons.lang>
     <version.dom4j>1.6.1</version.dom4j>
     <version.hsqldb>2.3.5</version.hsqldb><!-- Java 6 -->
+    <version.io.github.toolfactory.jvm-driver>10.1.1</version.io.github.toolfactory.jvm-driver>
     <version.io.github.x-stream.mxparser>1.2.3</version.io.github.x-stream.mxparser>
     <version.jakarta.activation.api>2.1.4</version.jakarta.activation.api>
     <version.javaassist>3.12.1.GA</version.javaassist>
@@ -1214,6 +1226,7 @@
     <version.junit>3.8.2</version.junit>
     <version.net.sf.kxml.kxml2>2.3.0</version.net.sf.kxml.kxml2>
     <version.org.apache.felix>7.0.5</version.org.apache.felix>
+    <version.org.burningwave.reflection>4.6.0</version.org.burningwave.reflection>
     <version.org.codehaus.jettison>1.2</version.org.codehaus.jettison>
     <version.org.codehaus.woodstox.asl>3.2.7</version.org.codehaus.woodstox.asl>
     <version.org.hibernate.core>5.6.15.Final</version.org.hibernate.core>
