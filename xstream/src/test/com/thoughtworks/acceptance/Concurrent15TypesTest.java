@@ -13,16 +13,21 @@ package com.thoughtworks.acceptance;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.AbstractQueuedSynchronizer;
+import java.util.concurrent.locks.ReentrantLock;
 
 import com.thoughtworks.acceptance.objects.Original;
 import com.thoughtworks.acceptance.objects.Replaced;
+import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.collections.MapConverter;
+import com.thoughtworks.xstream.converters.reflection.PureJavaReflectionProvider;
 import com.thoughtworks.xstream.core.JVM;
 
 
@@ -215,5 +220,57 @@ public class Concurrent15TypesTest extends AbstractAcceptanceTest {
             + "    </default>\n"
             + "  </java.util.concurrent.CopyOnWriteArraySet>\n"
             + "</java.util.concurrent.CopyOnWriteArraySet>").replace('\'', '"')));
+    }
+
+    public void testConcurrentLinkedQueue() {
+        // the tests do not open java.util.concurrent: on Java 16 or later the private members of the queue are made
+        // accessible with Burningwave Reflection, a test dependency
+        xstream.allowTypes(new Class[]{ConcurrentLinkedQueue.class});
+        final ConcurrentLinkedQueue<String> queue = new ConcurrentLinkedQueue<String>(Arrays.asList("A", "B"));
+        assertBothWays(queue, ("" //
+            + "<java.util.concurrent.ConcurrentLinkedQueue serialization='custom'>\n"
+            + "  <unserializable-parents/>\n"
+            + "  <java.util.concurrent.ConcurrentLinkedQueue>\n"
+            + "    <default/>\n"
+            + "    <string>A</string>\n"
+            + "    <string>B</string>\n"
+            + "    <null/>\n"
+            + "  </java.util.concurrent.ConcurrentLinkedQueue>\n"
+            + "</java.util.concurrent.ConcurrentLinkedQueue>").replace('\'', '"'));
+    }
+
+    public void testReentrantLock() {
+        // the tests do not open java.util.concurrent.locks: on Java 16 or later the private members of the lock are
+        // made accessible with Burningwave Reflection, a test dependency
+        assertReentrantLock();
+    }
+
+    public void testReentrantLockWithPureJavaReflectionProvider() {
+        // the provider sets the final field sync with Field.set: on Java 26 or later this is possible only with
+        // Burningwave Reflection, because the tests do not open java.util.concurrent.locks
+        xstream = new XStream(new PureJavaReflectionProvider());
+        setupSecurity(xstream);
+        assertReentrantLock();
+    }
+
+    private void assertReentrantLock() {
+        xstream.allowTypeHierarchy(ReentrantLock.class);
+        xstream.allowTypeHierarchy(AbstractQueuedSynchronizer.class);
+        final ReentrantLock lock = new ReentrantLock();
+        final ReentrantLock result = (ReentrantLock)assertBothWays(lock, ("" //
+            + "<java.util.concurrent.locks.ReentrantLock>\n"
+            + "  <sync class='java.util.concurrent.locks.ReentrantLock$NonfairSync' serialization='custom'>\n"
+            + "    <java.util.concurrent.locks.AbstractQueuedSynchronizer>\n"
+            + "      <default>\n"
+            + "        <state>0</state>\n"
+            + "      </default>\n"
+            + "    </java.util.concurrent.locks.AbstractQueuedSynchronizer>\n"
+            + "    <java.util.concurrent.locks.ReentrantLock_-Sync>\n"
+            + "      <default/>\n"
+            + "    </java.util.concurrent.locks.ReentrantLock_-Sync>\n"
+            + "  </sync>\n"
+            + "</java.util.concurrent.locks.ReentrantLock>").replace('\'', '"'));
+        assertTrue(result.tryLock());
+        result.unlock();
     }
 }

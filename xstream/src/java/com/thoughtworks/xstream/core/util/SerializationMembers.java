@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2004, 2005 Joe Walnes.
- * Copyright (C) 2006, 2007, 2008, 2010, 2011, 2014, 2015, 2016, 2021, 2024 XStream Committers.
+ * Copyright (C) 2006, 2007, 2008, 2010, 2011, 2014, 2015, 2016, 2021, 2024, 2026 XStream Committers.
  * All rights reserved.
  *
  * The software in this package is published under the terms of the BSD
@@ -180,7 +180,7 @@ public class SerializationMembers implements Caching {
                 try {
                     result = type.getDeclaredMethod(name, parameterTypes);
                     if (!result.isAccessible()) {
-                        result.setAccessible(true);
+                        AccessibleObjects.setAccessible(result);
                     }
                 } catch (NoSuchMethodException e) {
                     result = getMethod(type.getSuperclass(), name, parameterTypes);
@@ -219,7 +219,7 @@ public class SerializationMembers implements Caching {
                 try {
                     final Field field = type.getDeclaredField("serialPersistentFields");
                     if ((field.getModifiers() & PERSISTENT_FIELDS_MODIFIER) == PERSISTENT_FIELDS_MODIFIER) {
-                        field.setAccessible(true);
+                        AccessibleObjects.setAccessible(field);
                         result = (ObjectStreamField[])field.get(null);
                     }
                 } catch (final NoSuchFieldException e) {

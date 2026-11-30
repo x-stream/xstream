@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011, 2013, 2016, 2018, 2024 XStream Committers.
+ * Copyright (C) 2011, 2013, 2016, 2018, 2024, 2026 XStream Committers.
  * All rights reserved.
  *
  * The software in this package is published under the terms of the BSD
@@ -29,6 +29,7 @@ import com.thoughtworks.xstream.converters.UnmarshallingContext;
 import com.thoughtworks.xstream.converters.reflection.AbstractReflectionConverter.DuplicateFieldException;
 import com.thoughtworks.xstream.converters.reflection.ReflectionProvider;
 import com.thoughtworks.xstream.core.JVM;
+import com.thoughtworks.xstream.core.util.AccessibleObjects;
 import com.thoughtworks.xstream.core.util.HierarchicalStreams;
 import com.thoughtworks.xstream.core.util.MemberDictionary;
 import com.thoughtworks.xstream.core.util.Primitives;
@@ -115,7 +116,7 @@ public class ToAttributedValueConverter implements Converter {
                 field = (valueDefinedIn != null ? valueDefinedIn : type)
                     .getDeclaredField(valueFieldName);
                 if (!field.isAccessible()) {
-                    field.setAccessible(true);
+                    AccessibleObjects.setAccessible(field);
                 }
             } catch (NoSuchFieldException e) {
                 throw new IllegalArgumentException(e.getMessage() + ": " + valueFieldName);
