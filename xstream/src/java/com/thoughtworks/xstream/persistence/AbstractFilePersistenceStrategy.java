@@ -155,8 +155,8 @@ public abstract class AbstractFilePersistenceStrategy<K, V> implements Persisten
 
     private void writeFile(final File file, final Object value) {
         try {
-            final FileOutputStream out = new FileOutputStream(file);
-            try (final Writer writer = encoding != null
+            try (final FileOutputStream out = new FileOutputStream(file);
+                 final Writer writer = encoding != null
                 ? new OutputStreamWriter(out, encoding)
                 : new OutputStreamWriter(out)) {
                 xstream.toXML(value, writer);
@@ -172,8 +172,8 @@ public abstract class AbstractFilePersistenceStrategy<K, V> implements Persisten
 
     private V readFile(final File file) {
         try {
-            final FileInputStream in = new FileInputStream(file);
-            try (final Reader reader = encoding != null
+            try (final FileInputStream in = new FileInputStream(file);
+                 final Reader reader = encoding != null
                 ? new InputStreamReader(in, encoding)
                 : new InputStreamReader(in)) {
                 @SuppressWarnings("unchecked")
