@@ -15,6 +15,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 import com.thoughtworks.xstream.io.StreamException;
 
@@ -167,9 +168,23 @@ public abstract class Token {
             return string;
         }
         final int size = in.readInt();
-        final byte[] bytes = new byte[size];
-        in.readFully(bytes);
-        return new String(bytes, StandardCharsets.UTF_8);
+        if (size < 0) {
+            throw new IOException("Negative string size: " + size);
+        }
+        // Do not allocate the declared size up front: it is untrusted and a
+        // truncated stream must not be able to force a huge allocation.
+        // Grow the buffer only as bytes actually arrive.
+        byte[] bytes = new byte[Math.min(size, 8192)];
+        int offset = 0;
+        while (offset < size) {
+            if (offset == bytes.length) {
+                bytes = Arrays.copyOf(bytes, (int)Math.min(size, bytes.length * 2L));
+            }
+            final int chunk = Math.min(size - offset, bytes.length - offset);
+            in.readFully(bytes, offset, chunk);
+            offset += chunk;
+        }
+        return new String(bytes, 0, size, StandardCharsets.UTF_8);
     }
 
     public static class Formatter {
