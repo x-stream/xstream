@@ -13,6 +13,9 @@ package com.thoughtworks.xstream.io.binary;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 
@@ -94,6 +97,31 @@ public class BinaryStreamTest extends AbstractReaderTest {
             new BinaryStreamReader(in);
             fail("Thrown " + InputManipulationException.class.getName() + " expected");
         } catch (final InputManipulationException e) {
+        }
+    }
+
+    public void testRejectsNegativeSplitStringSize() throws Exception {
+        assertSplitStringSizeRejected(-1);
+        assertSplitStringSizeRejected(Integer.MIN_VALUE);
+    }
+
+    public void testRejectsHugeTruncatedSplitStringSize() throws Exception {
+        // A tiny truncated stream declaring a huge string must fail with an
+        // IOException instead of pre-allocating the declared size.
+        assertSplitStringSizeRejected(Integer.MAX_VALUE);
+    }
+
+    private void assertSplitStringSizeRejected(final int size) throws Exception {
+        final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        try (final DataOutputStream out = new DataOutputStream(buffer)) {
+            out.writeByte(Token.TYPE_VALUE);
+            out.writeUTF("\u0000\u2021\u0000");
+            out.writeInt(size);
+        }
+        try {
+            new Token.Formatter().read(new DataInputStream(new ByteArrayInputStream(buffer.toByteArray())));
+            fail("Thrown " + IOException.class.getName() + " expected");
+        } catch (final IOException e) {
         }
     }
 }
