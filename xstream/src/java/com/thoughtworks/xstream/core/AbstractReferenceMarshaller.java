@@ -101,7 +101,7 @@ public abstract class AbstractReferenceMarshaller<R> extends TreeMarshaller {
                     @Override
                     public R lookupReference(final Object item) {
                         final Id<R> id = references.lookupId(item);
-                        return id.getItem();
+                        return id == null ? null : id.getItem();
                     }
 
                     /**
